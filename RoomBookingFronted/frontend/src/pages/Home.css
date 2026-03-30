@@ -1,0 +1,122 @@
+.home { padding-bottom: 2rem; }
+.hero { position: relative; height: 85vh; min-height: 400px; overflow: hidden; }
+.hero-slider { position: absolute; inset: 0; }
+.hero-slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 0.6s ease; }
+.hero-slide.active { opacity: 1; z-index: 1; }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,20,25,0.9) 0%, rgba(15,20,25,0.4) 50%, transparent 100%); }
+.hero-content { position: absolute; bottom: 20%; left: 50%; transform: translateX(-50%); text-align: center; width: 90%; max-width: 600px; z-index: 2; }
+.hero-content h1 { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.5rem); color: var(--color-gold); margin-bottom: 0.5rem; }
+.hero-content p { color: var(--color-text); font-size: 1.25rem; margin-bottom: 1.5rem; }
+.hero-dots { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); display: flex; gap: 0.5rem; z-index: 3; }
+.hero-dots button { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--color-gold); background: transparent; cursor: pointer; transition: background 0.2s; }
+.hero-dots button.active { background: var(--color-gold); }
+
+.section { padding: 4rem 0; }
+.section-alt { background: var(--color-surface); }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+.card-grid.three { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.room-card, .dish-card { text-decoration: none; color: inherit; }
+.card-image { height: 200px; background-size: cover; background-position: center; }
+.card-image.small { height: 160px; }
+.card-body { padding: 1.25rem; }
+.card-body .tag { font-size: 0.75rem; color: var(--color-gold); text-transform: uppercase; letter-spacing: 0.05em; }
+.card-body h3 { font-size: 1.25rem; margin: 0.5rem 0; color: var(--color-text); }
+.card-body .desc { color: var(--color-text-muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
+.card-body .price { color: var(--color-gold); font-weight: 600; }
+.card-body .price span { color: var(--color-text-muted); font-weight: 400; font-size: 0.9rem; }
+.muted { color: var(--color-text-muted); }
+
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+.contact-card { background: var(--color-surface); padding: 1.5rem; border-radius: var(--radius); text-align: center; }
+.contact-icon { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+.contact-card h4 { color: var(--color-gold); margin-bottom: 0.5rem; }
+.contact-card p { color: var(--color-text-muted); font-size: 0.95rem; }
+.badge-premium { 
+  display: inline-block; 
+  background: var(--color-gold); 
+  color: #000; 
+  padding: 2px 6px; 
+  font-size: 0.65rem; 
+  font-weight: 700; 
+  border-radius: 4px; 
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+/* Carousel Styles */
+.dish-carousel-container {
+    padding: 0 1rem;
+    position: relative;
+}
+
+.carousel-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 2rem 0;
+}
+
+.carousel-track-container {
+    overflow: hidden;
+    width: 100%;
+}
+
+.dish-carousel-grid {
+    display: flex !important;
+    grid-template-columns: none !important;
+    transition: transform 0.4s ease-in-out;
+    width: 100%;
+}
+
+.carousel-item {
+    flex: 0 0 calc(33.333% - 1rem);
+    margin: 0 0.5rem;
+}
+
+.carousel-control {
+    background: var(--color-gold);
+    color: #000;
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.carousel-control:hover:not(:disabled) {
+    transform: scale(1.1);
+    background: #fff;
+}
+
+.carousel-control:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+}
+
+.carousel-control.prev {
+    margin-right: 0.5rem;
+}
+
+.carousel-control.next {
+    margin-left: 0.5rem;
+}
+
+@media (max-width: 992px) {
+    .carousel-item {
+        flex: 0 0 calc(50% - 1rem);
+    }
+}
+
+@media (max-width: 600px) {
+    .carousel-item {
+        flex: 0 0 calc(100% - 1rem);
+    }
+}
