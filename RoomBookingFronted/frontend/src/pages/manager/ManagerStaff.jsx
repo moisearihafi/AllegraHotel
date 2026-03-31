@@ -139,7 +139,7 @@ export default function ManagerStaff() {
                                     required
                                     value={formData.name}
                                     onChange={e => setFormData({ ...formData, name: e.target.value })}
-                                    placeholder="e.g. John Doe"
+                                    placeholder=""
                                 />
                             </div>
                             <div className="form-group">
@@ -150,7 +150,7 @@ export default function ManagerStaff() {
                                     value={formData.email}
                                     disabled={!!editingUser}
                                     onChange={e => setFormData({ ...formData, email: e.target.value })}
-                                    placeholder="email@example.com"
+                                    placeholder=""
                                 />
                             </div>
                             <div className="form-group">

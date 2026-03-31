@@ -41,7 +41,7 @@ export default function Login() {
       const userData = await login(email.trim(), password)
       console.log('Login: API Response received:', userData)
 
-      // Fallback: If they used the default password, force a change even if backend flag is false
+      // default password
       const isDefaultPassword = password === 'welcome@123'
       const forceChange = userData.requiresPasswordChange === true ||
         userData.requiresPasswordChange === 'true' ||
@@ -97,7 +97,7 @@ export default function Login() {
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Email</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="" autoComplete="email" />
           </div>
           <div className="form-group">
             <label>Password</label>

@@ -46,11 +46,11 @@ export default function Register() {
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Full Name</label>
-            <input name="fullName" value={form.fullName} onChange={handleChange} placeholder="John Doe" />
+            <input name="fullName" value={form.fullName} onChange={handleChange} placeholder="" />
           </div>
           <div className="form-group">
             <label>Email</label>
-            <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="you@example.com" />
+            <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="" />
           </div>
           <div className="form-group">
             <label>Password</label>
