@@ -7,7 +7,10 @@ const app = express();
 const PORT = process.env.PORT || 8080;
 
 // Middleware
-const allowedOrigins = process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175', 'http://localhost:3000'];
+const allowedOrigins = process.env.CORS_ORIGIN 
+  ? (process.env.CORS_ORIGIN === '*' ? '*' : process.env.CORS_ORIGIN.split(','))
+  : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175', 'http://localhost:3000'];
+
 app.use(cors({
   origin: allowedOrigins,
   credentials: true

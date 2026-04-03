@@ -1,6 +1,11 @@
 const { Pool } = require('pg');
 
-const config = {
+const config = process.env.DATABASE_URL ? {
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false
+    }
+} : {
     host: process.env.PG_HOST || 'localhost',
     port: process.env.PG_PORT ? parseInt(process.env.PG_PORT) : 5432,
     database: process.env.PG_DATABASE || 'hotel_booking',
