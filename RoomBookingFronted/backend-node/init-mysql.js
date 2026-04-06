@@ -1,19 +1,28 @@
 require('dotenv').config();
-const { getPool } = require('./db-postgres');
-const pool = getPool();
+const mysql = require('mysql2/promise');
+
+const config = {
+    host: process.env.DB_HOST || 'localhost',
+    port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 3306,
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
+    multipleStatements: true
+};
+
+const databaseName = process.env.DB_NAME || 'hotel_booking';
 
 const schema = `
 CREATE TABLE IF NOT EXISTS users (
-    id SERIAL PRIMARY KEY,
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
     fullName VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role VARCHAR(50) NOT NULL DEFAULT 'CUSTOMER',
-    requiresPasswordChange BOOLEAN NOT NULL DEFAULT FALSE
+    requiresPasswordChange TINYINT(1) NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS rooms (
-    id SERIAL PRIMARY KEY,
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     roomType VARCHAR(50) NOT NULL,
     pricePerNight DECIMAL(10,2) NOT NULL,
@@ -21,11 +30,11 @@ CREATE TABLE IF NOT EXISTS rooms (
     imageUrl TEXT,
     floor INTEGER DEFAULT 1,
     roomNumber INTEGER,
-    available BOOLEAN NOT NULL DEFAULT TRUE
+    available TINYINT(1) NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS menu_items (
-    id SERIAL PRIMARY KEY,
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     category VARCHAR(100) NOT NULL,
     price DECIMAL(10,2) NOT NULL,
@@ -34,62 +43,83 @@ CREATE TABLE IF NOT EXISTS menu_items (
 );
 
 CREATE TABLE IF NOT EXISTS bookings (
-    id SERIAL PRIMARY KEY,
-    userId INTEGER NOT NULL REFERENCES users(id),
-    roomId INTEGER NOT NULL REFERENCES rooms(id),
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    userId BIGINT NOT NULL,
+    roomId BIGINT NOT NULL,
     checkInDate DATE NOT NULL,
     checkOutDate DATE NOT NULL,
     numberOfGuests INTEGER NOT NULL,
     paymentStatus VARCHAR(50) DEFAULT 'PENDING',
-    cashierId INTEGER,
-    status VARCHAR(50) NOT NULL DEFAULT 'CONFIRMED'
+    cashierId BIGINT,
+    actualCheckIn DATETIME,
+    actualCheckOut DATETIME,
+    totalPrice DECIMAL(10,2),
+    status VARCHAR(50) NOT NULL DEFAULT 'CONFIRMED',
+    FOREIGN KEY (userId) REFERENCES users(id),
+    FOREIGN KEY (roomId) REFERENCES rooms(id)
 );
 
 CREATE TABLE IF NOT EXISTS orders (
-    id SERIAL PRIMARY KEY,
-    userId INTEGER NOT NULL REFERENCES users(id),
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    userId BIGINT NOT NULL,
     totalAmount DECIMAL(10,2) NOT NULL,
     paymentStatus VARCHAR(50) DEFAULT 'PENDING',
-    cashierId INTEGER,
+    cashierId BIGINT,
     status VARCHAR(50) NOT NULL DEFAULT 'PLACED',
-    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES users(id)
 );
 
 CREATE TABLE IF NOT EXISTS order_items (
-    id SERIAL PRIMARY KEY,
-    orderId INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-    menuItemId INTEGER NOT NULL REFERENCES menu_items(id),
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    orderId BIGINT NOT NULL,
+    menuItemId BIGINT NOT NULL,
     quantity INTEGER NOT NULL,
-    price DECIMAL(10,2) NOT NULL
+    price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (orderId) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (menuItemId) REFERENCES menu_items(id)
 );
 
 CREATE TABLE IF NOT EXISTS payments (
-    id SERIAL PRIMARY KEY,
-    orderId INTEGER NOT NULL REFERENCES orders(id),
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    orderId BIGINT NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     method VARCHAR(50) NOT NULL,
     status VARCHAR(50) NOT NULL DEFAULT 'COMPLETED',
-    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (orderId) REFERENCES orders(id)
 );
 
 CREATE TABLE IF NOT EXISTS expenses (
-    id SERIAL PRIMARY KEY,
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
     description VARCHAR(255) NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     category VARCHAR(100) NOT NULL,
-    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 `;
 
 async function initDb() {
+    let connection;
     try {
-        console.log('Initializing PostgreSQL schema...');
-        await pool.query(schema);
-        console.log('✅ PostgreSQL schema initialized successfully');
+        console.log('Connecting to MySQL...');
+        connection = await mysql.createConnection(config);
+        
+        console.log(`Creating database ${databaseName} if not exists...`);
+        await connection.query(`CREATE DATABASE IF NOT EXISTS ${databaseName}`);
+        await connection.query(`USE ${databaseName}`);
+
+        console.log('Initializing MySQL schema...');
+        // Split schema by semicolon and execute each statement
+        const statements = schema.split(';').filter(s => s.trim() !== '');
+        for (let statement of statements) {
+            await connection.query(statement);
+        }
+        console.log('✅ MySQL schema initialized successfully');
 
         // Seed initial room data
-        const res = await pool.query('SELECT COUNT(*) as count FROM rooms');
-        if (parseInt(res.rows[0].count) === 0) {
+        const [rows] = await connection.query('SELECT COUNT(*) as count FROM rooms');
+        if (rows[0].count === 0) {
             console.log('🌱 Seeding room data...');
             const rooms = [
                 ['R 101', 'DELUXE', 30000, 'Luxe Room', true, '/rooms/2.jpeg'],
@@ -116,8 +146,8 @@ async function initDb() {
                 ['R 122', 'STANDARD', 20000, 'Standard Room', true, '/rooms/1.jpeg']
             ];
             for (let r of rooms) {
-                await pool.query(
-                    'INSERT INTO rooms (name, roomType, pricePerNight, description, available, imageUrl) VALUES ($1, $2, $3, $4, $5, $6)',
+                await connection.query(
+                    'INSERT INTO rooms (name, roomType, pricePerNight, description, available, imageUrl) VALUES (?, ?, ?, ?, ?, ?)',
                     r
                 );
             }
@@ -126,9 +156,10 @@ async function initDb() {
             console.log('✅ Initial room data already exists');
         }
     } catch (err) {
-        console.error('❌ Failed to initialize PostgreSQL schema:', err.message);
+        console.error('❌ Failed to initialize MySQL schema:');
+        console.error(err);
     } finally {
-        await pool.end();
+        if (connection) await connection.end();
     }
 }
 

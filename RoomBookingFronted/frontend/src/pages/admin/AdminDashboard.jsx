@@ -120,7 +120,13 @@ export default function AdminDashboard() {
                 <div className="activity-icon">{a.type === 'BOOKING' ? '🏨' : '🍽️'}</div>
                 <div className="activity-info">
                   <h4 style={{ color: 'var(--color-text)' }}>{a.customerName || a.name || a.userEmail || 'Guest'} - {a.type}</h4>
-                  <p className="muted">{a.type === 'BOOKING' ? `Check-in: ${a.date}` : `Ordered at: ${new Date(a.date).toLocaleTimeString()}`}</p>
+                  <p className="muted" style={{ fontSize: '0.85rem' }}>
+                    {a.type === 'BOOKING' ? (
+                      <>Room: <strong>{a.roomName}</strong> | Dates: {new Date(a.checkInDate).toLocaleDateString()} - {new Date(a.checkOutDate).toLocaleDateString()}</>
+                    ) : (
+                      <>Consumed: <strong>{(a.items || []).map(i => `${i.itemName} (x${i.quantity})`).join(', ') || 'Processing items...'}</strong></>
+                    )}
+                  </p>
                 </div>
                 <div className="activity-amount">
                   RWF {(a.totalPrice || a.totalAmount || 0).toLocaleString()}

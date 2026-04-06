@@ -125,6 +125,7 @@ export const usersApi = {
 export const adminApi = {
     getFinancialReport: () => fetchWithAuth('/admin/reports/financial'),
     getCustomerActivity: () => fetchWithAuth('/admin/customers/activity'),
+    getStaffPerformance: (period) => fetchWithAuth(`/admin/reports/staff-performance?period=${period}`),
     addExpense: (expense) => fetchWithAuth('/admin/expenses', {
         method: 'POST',
         body: JSON.stringify(expense),
@@ -132,7 +133,7 @@ export const adminApi = {
 };
 
 export const managerApi = {
-    getStaffPerformance: (period) => fetchWithAuth(`/admin/users?period=${period}`),
+    getStaffPerformance: (period) => fetchWithAuth(`/admin/reports/staff-performance?period=${period}`),
     addExpense: (expense) => fetchWithAuth('/admin/expenses', {
         method: 'POST',
         body: JSON.stringify(expense),

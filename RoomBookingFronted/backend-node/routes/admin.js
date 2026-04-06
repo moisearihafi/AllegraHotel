@@ -134,11 +134,24 @@ router.get('/customers/activity', authenticateToken, requireManagerOrAdmin, asyn
         );
 
         // Get all orders with user info
-        const orders = await query(
+        const ordersRows = await query(
             `SELECT o.id, u.fullName, u.email, o.totalAmount as totalPrice, o.status, o.createdAt, o.id as activityId, 'ORDER' as type
        FROM orders o
        JOIN users u ON o.userId = u.id`
         );
+
+        // Fetch items for each order to show what was consumed
+        const orders = [];
+        for (const order of ordersRows) {
+            const items = await query(
+                `SELECT oi.*, mi.name as itemName
+                 FROM order_items oi
+                 JOIN menu_items mi ON oi.menuItemId = mi.id
+                 WHERE oi.orderId = @orderId`,
+                { orderId: order.id }
+            );
+            orders.push({ ...order, items });
+        }
 
         // Combine and sort by date (simulated)
         const activities = [...bookings, ...orders].sort((a, b) => {
@@ -151,6 +164,56 @@ router.get('/customers/activity', authenticateToken, requireManagerOrAdmin, asyn
     } catch (error) {
         console.error('Customer activity error:', error);
         res.status(500).json({ error: 'Failed to fetch customer activities' });
+    }
+});
+
+// Staff Performance Reports
+router.get('/reports/staff-performance', authenticateToken, requireManagerOrAdmin, async (req, res) => {
+    try {
+        const { period } = req.query;
+        let dateFilter = '1=1';
+
+        if (period === 'daily') {
+            dateFilter = "createdAt >= CURDATE()";
+        } else if (period === 'weekly') {
+            dateFilter = "createdAt >= DATE_SUB(NOW(), INTERVAL 7 DAY)";
+        } else if (period === 'monthly') {
+            dateFilter = "createdAt >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
+        }
+
+        // Adjust filter for bookings which use checkInDate
+        const bookingDateFilter = dateFilter.replace('createdAt', 'b.checkInDate');
+        const orderDateFilter = dateFilter.replace('createdAt', 'o.createdAt');
+
+        const staffPerformance = await query(`
+            SELECT 
+                u.id, 
+                u.fullName as name, 
+                u.role,
+                (
+                    SELECT COUNT(*) FROM bookings b 
+                    WHERE b.cashierId = u.id AND b.paymentStatus = 'PAID' AND ${bookingDateFilter}
+                ) +
+                (
+                    SELECT COUNT(*) FROM orders o 
+                    WHERE o.cashierId = u.id AND (o.paymentStatus = 'PAID' OR o.status = 'PAID') AND ${orderDateFilter}
+                ) as customersServed,
+                (
+                    SELECT IFNULL(SUM(totalPrice), 0) FROM bookings b 
+                    WHERE b.cashierId = u.id AND b.paymentStatus = 'PAID' AND ${bookingDateFilter}
+                ) +
+                (
+                    SELECT IFNULL(SUM(totalAmount), 0) FROM orders o 
+                    WHERE o.cashierId = u.id AND (o.paymentStatus = 'PAID' OR o.status = 'PAID') AND ${orderDateFilter}
+                ) as totalRevenue
+            FROM users u
+            WHERE u.role IN ('MANAGER', 'WAITER', 'CASHIER')
+        `);
+
+        res.json(staffPerformance);
+    } catch (error) {
+        console.error('Staff performance report error:', error);
+        res.status(500).json({ error: 'Failed to generate staff performance report' });
     }
 });
 

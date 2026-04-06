@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { execute } = require('./db-postgres');
+const { execute } = require('./db');
 
 const menuItems = [
   // MEATS & NIBITS

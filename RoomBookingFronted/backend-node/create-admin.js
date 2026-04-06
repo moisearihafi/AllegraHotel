@@ -1,6 +1,6 @@
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
-const { execute } = require('./db-postgres');
+const { execute } = require('./db');
 
 async function createAdmin() {
   try {
@@ -11,8 +11,8 @@ async function createAdmin() {
     await execute(
       `INSERT INTO users (fullName, email, password, role) 
        VALUES (@fullName, @email, @password, 'ADMIN') 
-       ON CONFLICT (email) DO UPDATE 
-       SET role = 'ADMIN', password = @password`,
+       ON DUPLICATE KEY UPDATE 
+       role = 'ADMIN', password = @password`,
       { fullName: 'Admin User', email: email, password: hashedPassword }
     );
     

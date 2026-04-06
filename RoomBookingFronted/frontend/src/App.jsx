@@ -24,6 +24,7 @@ import ManagerDashboard from './pages/manager/ManagerDashboard'
 import ManagerStaff from './pages/manager/ManagerStaff'
 import ManagerMenu from './pages/manager/ManagerMenu'
 import ManagerActivity from './pages/manager/ManagerActivity'
+import ManagerTransactions from './pages/manager/ManagerTransactions'
 import CashierDashboard from './pages/cashier/CashierDashboard'
 import { useAuth } from './context/AuthContext'
 
@@ -74,6 +75,7 @@ export default function App() {
         <Route path="manager/staff" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerStaff /></ProtectedRoute>} />
         <Route path="manager/menu" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerMenu /></ProtectedRoute>} />
         <Route path="manager/activity" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerActivity /></ProtectedRoute>} />
+        <Route path="manager/transactions" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerTransactions /></ProtectedRoute>} />
         <Route path="cashier" element={<ProtectedRoute allowedRoles={['CASHIER']}><CashierDashboard /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

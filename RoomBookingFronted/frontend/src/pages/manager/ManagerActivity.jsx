@@ -10,6 +10,7 @@ export default function ManagerActivity() {
     const [activities, setActivities] = useState([])
     const [expenses, setExpenses] = useState([])
     const [loading, setLoading] = useState(true)
+    const [searchTerm, setSearchTerm] = useState('')
 
     useEffect(() => {
         fetchData()
@@ -130,7 +131,25 @@ export default function ManagerActivity() {
                 </section>
 
                 <section className="report-card card full-width">
-                    <h3>Customer Activity Log (Bookings & Orders)</h3>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                        <h3>Customer Activity Log (Bookings & Orders)</h3>
+                        <div className="search-box">
+                            <input 
+                                type="text" 
+                                placeholder="Search by customer name, email or ID..." 
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                style={{
+                                    padding: '0.5rem 1rem',
+                                    borderRadius: '20px',
+                                    border: '1px solid rgba(0,0,0,0.1)',
+                                    background: 'var(--color-surface-alt)',
+                                    color: 'var(--color-text)',
+                                    width: '300px'
+                                }}
+                            />
+                        </div>
+                    </div>
                     <div className="table-wrap">
                         <table className="report-table">
                             <thead>
@@ -139,19 +158,39 @@ export default function ManagerActivity() {
                                     <th>Type</th>
                                     <th>ID</th>
                                     <th>Customer</th>
+                                    <th>Details / Consumption</th>
                                     <th>Amount</th>
                                     <th>Status</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {activities.slice(0, 15).map(a => (
+                                {activities.filter(a => 
+                                    (a.customerName || a.userEmail || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                    a.id.toString().includes(searchTerm)
+                                ).slice(0, 30).map(a => (
                                     <tr key={`${a.type}-${a.id}`}>
                                         <td>{new Date(a.date).toLocaleString()}</td>
                                         <td><span className={`type-tag ${a.type}`}>{a.type}</span></td>
                                         <td>#{a.id}</td>
-                                        <td>{a.userEmail || a.customerName || 'Guest'}</td>
-                                        <td className="amount">{a.amount || a.totalAmount || a.totalPrice} RWF</td>
+                                        <td>
+                                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                <strong>{a.customerName || 'Guest'}</strong>
+                                                <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>{a.userEmail || a.customerEmail || 'No email'}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {a.type === 'BOOKING' ? (
+                                                <span style={{ fontSize: '0.9rem' }}>
+                                                    <strong>{a.roomName || 'Room'}</strong>
+                                                </span>
+                                            ) : (
+                                                <span style={{ fontSize: '0.85rem' }}>
+                                                    {(a.items || []).map(i => `${i.itemName} (x${i.quantity})`).join(', ') || 'Processing items...'}
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className="amount">{(a.amount || a.totalAmount || a.totalPrice || 0).toLocaleString()} RWF</td>
                                         <td><span className={`status-tag ${a.paymentStatus?.toLowerCase() || a.status?.toLowerCase()}`}>{a.paymentStatus || a.status || 'PENDING'}</span></td>
                                         <td>
                                             <div style={{ display: 'flex', gap: '0.5rem' }}>

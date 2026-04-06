@@ -1,19 +1,19 @@
-const postgresDriver = require('./db-postgres');
+const mysqlDriver = require('./db-mysql');
 
 async function getDriver() {
-  return postgresDriver;
+  return mysqlDriver;
 }
 
 async function query(queryText, params = {}) {
-  return postgresDriver.query(queryText, params);
+  return mysqlDriver.query(queryText, params);
 }
 
 async function execute(queryText, params = {}) {
-  return postgresDriver.execute(queryText, params);
+  return mysqlDriver.execute(queryText, params);
 }
 
 module.exports = { 
-  getPool: () => postgresDriver.getPool(), 
+  getPool: () => mysqlDriver.getPool(), 
   query, 
   execute, 
   sql: {}, // Deprecated MSSQL dependency

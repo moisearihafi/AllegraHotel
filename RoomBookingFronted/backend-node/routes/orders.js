@@ -151,8 +151,12 @@ router.patch('/:id/status', authenticateToken, requireStaff, async (req, res) =>
 // Get my orders
 router.get('/my-orders', authenticateToken, async (req, res) => {
   try {
+    const users = await query('SELECT id FROM users WHERE email = @email', { email: req.user.email });
+    const userId = users[0].id;
+
     const orders = await query(
-      `SELECT * FROM orders ORDER BY createdAt DESC`
+      `SELECT * FROM orders WHERE userId = @userId ORDER BY createdAt DESC`,
+      { userId }
     );
 
     // Get items for each order
@@ -169,7 +173,7 @@ router.get('/my-orders', authenticateToken, async (req, res) => {
 
     res.json(orders);
   } catch (error) {
-    console.error('Get all orders error:', error);
+    console.error('Get my orders error:', error);
     res.status(500).json({ error: 'Failed to fetch orders' });
   }
 });

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { managerApi, adminApi } from '../../services/api'
+import { managerApi, adminApi, bookingsApi, ordersApi } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 import jsPDF from 'jspdf'
@@ -169,7 +169,8 @@ export default function ManagerDashboard() {
     const navItems = [
         { title: 'Staff Management', icon: '👥', desc: 'Create and manage waiters and cashiers.', path: '/manager/staff', color: '#ffd700' },
         { title: 'Menu Management', icon: '🍽️', desc: 'Add or update hotel dishes and drinks.', path: '/manager/menu', color: '#ffab00' },
-        { title: 'Activity Reports', icon: '📊', desc: 'View performance, bookings, and orders.', path: '/manager/activity', color: '#40c4ff' }
+        { title: 'Transaction Management', icon: '💰', desc: 'Confirm payments and view all bookings/orders.', path: '/manager/transactions', color: '#4caf50' },
+        { title: 'Activity Reports', icon: '📊', desc: 'View performance and business expenses.', path: '/manager/activity', color: '#40c4ff' }
     ]
 
     return (
