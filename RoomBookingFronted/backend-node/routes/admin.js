@@ -181,9 +181,9 @@ router.get('/reports/staff-performance', authenticateToken, requireManagerOrAdmi
             dateFilter = "createdAt >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
         }
 
-        // Adjust filter for bookings which use checkInDate
-        const bookingDateFilter = dateFilter.replace('createdAt', 'b.checkInDate');
-        const orderDateFilter = dateFilter.replace('createdAt', 'o.createdAt');
+        // Use paidAt for filtering performance
+        const bookingDateFilter = dateFilter.replace('createdAt', 'b.paidAt');
+        const orderDateFilter = dateFilter.replace('createdAt', 'o.paidAt');
 
         const staffPerformance = await query(`
             SELECT 

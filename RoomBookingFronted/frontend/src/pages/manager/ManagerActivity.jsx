@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { managerApi, bookingsApi, ordersApi, adminApi } from '../../services/api'
 import toast from 'react-hot-toast'
-import { generateReceipt } from '../../utils/pdfGenerator'
+import { generateReceipt, generateTransactionsReport } from '../../utils/pdfGenerator'
 import { printThermalReceipt } from '../../utils/thermalPrinter'
+import { useAuth } from '../../context/AuthContext'
 
 export default function ManagerActivity() {
     const [period, setPeriod] = useState('daily')
@@ -11,6 +12,7 @@ export default function ManagerActivity() {
     const [expenses, setExpenses] = useState([])
     const [loading, setLoading] = useState(true)
     const [searchTerm, setSearchTerm] = useState('')
+    const { user } = useAuth()
 
     useEffect(() => {
         fetchData()
@@ -49,9 +51,9 @@ export default function ManagerActivity() {
     const handleConfirmPayment = async (item) => {
         try {
             if (item.type === 'BOOKING') {
-                await bookingsApi.updateStatus(item.id, null, 'PAID', null)
+                await bookingsApi.updateStatus(item.id, null, 'PAID', user.id)
             } else {
-                await ordersApi.updateStatus(item.id, null, 'PAID', null)
+                await ordersApi.updateStatus(item.id, null, 'PAID', user.id)
             }
             toast.success('Transaction updated successfully')
             fetchData()
@@ -133,21 +135,36 @@ export default function ManagerActivity() {
                 <section className="report-card card full-width">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                         <h3>Customer Activity Log (Bookings & Orders)</h3>
-                        <div className="search-box">
-                            <input 
-                                type="text" 
-                                placeholder="Search by customer name, email or ID..." 
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                style={{
-                                    padding: '0.5rem 1rem',
-                                    borderRadius: '20px',
-                                    border: '1px solid rgba(0,0,0,0.1)',
-                                    background: 'var(--color-surface-alt)',
-                                    color: 'var(--color-text)',
-                                    width: '300px'
+                        <div className="search-box-group" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                            <div className="search-box">
+                                <input 
+                                    type="text" 
+                                    placeholder="Search by customer name, email or ID..." 
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    style={{
+                                        padding: '0.5rem 1rem',
+                                        borderRadius: '20px',
+                                        border: '1px solid rgba(0,0,0,0.1)',
+                                        background: 'var(--color-surface-alt)',
+                                        color: 'var(--color-text)',
+                                        width: '300px'
+                                    }}
+                                />
+                            </div>
+                            <button 
+                                className="btn btn-outline btn-sm" 
+                                onClick={() => {
+                                    const filtered = activities.filter(a => 
+                                        (a.customerName || a.userEmail || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                        a.id.toString().includes(searchTerm)
+                                    );
+                                    generateTransactionsReport(filtered, `Manager Activity (${period})`);
                                 }}
-                            />
+                                disabled={activities.length === 0}
+                            >
+                                📥 Download Report
+                            </button>
                         </div>
                     </div>
                     <div className="table-wrap">

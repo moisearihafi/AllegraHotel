@@ -76,6 +76,8 @@ export default function App() {
         <Route path="manager/menu" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerMenu /></ProtectedRoute>} />
         <Route path="manager/activity" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerActivity /></ProtectedRoute>} />
         <Route path="manager/transactions" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerTransactions /></ProtectedRoute>} />
+        <Route path="manager/bookings" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><AdminBookings /></ProtectedRoute>} />
+        <Route path="manager/orders" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><AdminOrders /></ProtectedRoute>} />
         <Route path="cashier" element={<ProtectedRoute allowedRoles={['CASHIER']}><CashierDashboard /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

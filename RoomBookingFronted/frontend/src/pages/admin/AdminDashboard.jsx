@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { adminApi } from '../../services/api'
 import toast from 'react-hot-toast'
-import jsPDF from 'jspdf'
-import 'jspdf-autotable'
+import { generateTransactionsReport } from '../../utils/pdfGenerator'
 
 const StatCard = ({ title, value, icon, color }) => (
   <div className="card stat-card" style={{ borderLeft: `4px solid ${color}` }}>
@@ -56,38 +55,13 @@ export default function AdminDashboard() {
   }
 
   const downloadReport = () => {
-    const doc = new jsPDF()
-    doc.setFontSize(20)
-    doc.text('Hotel Alexa - System Overview Report', 14, 22)
-    doc.setFontSize(12)
-    doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 32)
-
-    doc.text('Financial Summary:', 14, 45)
-    doc.autoTable({
-      startY: 50,
-      head: [['Metric', 'Amount (RWF)']],
-      body: [
-        ['Total Revenue', report.summary.totalRevenue.toLocaleString()],
-        ['Total Expenses', report.summary.totalExpenses.toLocaleString()],
-        ['Net Profit', report.summary.netProfit.toLocaleString()]
-      ]
-    })
-
-    doc.addPage()
-    doc.text('Recent Customer Activity:', 14, 22)
-    doc.autoTable({
-      startY: 30,
-      head: [['Type', 'Description', 'Amount', 'Date', 'Status']],
-      body: activities.map(a => [
-        a.type,
-        a.type === 'BOOKING' ? `Room ${a.roomId}` : `Order #${a.id}`,
-        (a.totalPrice || a.totalAmount || 0).toLocaleString(),
-        new Date(a.date).toLocaleDateString(),
-        a.status
-      ])
-    })
-
-    doc.save('alexa_hotel_report.pdf')
+    const summary = {
+      totalRevenue: report.summary.totalRevenue,
+      totalExpenses: report.summary.totalExpenses,
+      netProfit: report.summary.netProfit
+    };
+    
+    generateTransactionsReport(activities, 'Admin System Overview', summary);
   }
 
   if (loading) return <div className="container page-pad"><p className="muted">Loading dashboard report…</p></div>

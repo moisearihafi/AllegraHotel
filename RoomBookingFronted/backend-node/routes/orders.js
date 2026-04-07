@@ -136,7 +136,8 @@ router.patch('/:id/status', authenticateToken, requireStaff, async (req, res) =>
       `UPDATE orders SET 
         status = COALESCE(@status, status), 
         paymentStatus = COALESCE(@paymentStatus, paymentStatus), 
-        cashierId = COALESCE(@cashierId, cashierId) 
+        cashierId = COALESCE(@cashierId, cashierId),
+        paidAt = CASE WHEN @status = 'PAID' OR @paymentStatus = 'PAID' THEN CURRENT_TIMESTAMP ELSE paidAt END
        WHERE id = @id`,
       { status, paymentStatus, cashierId, id: parseInt(req.params.id) }
     );

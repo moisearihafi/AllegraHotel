@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { bookingsApi, ordersApi } from '../../services/api'
 import toast from 'react-hot-toast'
-import { generateReceipt } from '../../utils/pdfGenerator'
+import { generateReceipt, generateTransactionsReport } from '../../utils/pdfGenerator'
 import { printThermalReceipt } from '../../utils/thermalPrinter'
 import { useAuth } from '../../context/AuthContext'
 
@@ -52,9 +52,9 @@ export default function ManagerTransactions() {
     const handleConfirmPayment = async (item) => {
         try {
             if (item.type === 'BOOKING') {
-                await bookingsApi.updateStatus(item.id, null, 'PAID', null)
+                await bookingsApi.updateStatus(item.id, null, 'PAID', user.id)
             } else {
-                await ordersApi.updateStatus(item.id, null, 'PAID', null)
+                await ordersApi.updateStatus(item.id, null, 'PAID', user.id)
             }
             toast.success('Payment confirmed successfully')
             fetchData()
@@ -87,13 +87,22 @@ export default function ManagerTransactions() {
                 <section className="card transaction-section">
                     <div className="card-header-actions">
                         <h3 className="card-title-alt">System Transactions</h3>
-                        <div className="search-box">
-                            <input 
-                                type="text" 
-                                placeholder="Search guest, email or ID..." 
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
+                        <div className="search-box-group" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                            <div className="search-box">
+                                <input 
+                                    type="text" 
+                                    placeholder="Search guest, email or ID..." 
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                            <button 
+                                className="btn btn-outline" 
+                                onClick={() => generateTransactionsReport(filteredGlobal, 'Manager System Activity')}
+                                disabled={filteredGlobal.length === 0}
+                            >
+                                📥 Download PDF Report
+                            </button>
                         </div>
                     </div>
                     
