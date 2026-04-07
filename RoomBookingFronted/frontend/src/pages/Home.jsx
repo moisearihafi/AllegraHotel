@@ -48,10 +48,13 @@ export default function Home() {
               style={{ backgroundImage: `url(${s.image})` }}
             >
               <div className="hero-overlay" />
-              <div className="hero-content">
-                <h1>{s.title}</h1>
-                <p>{s.subtitle}</p>
-                <Link to="/rooms" className="btn btn-primary">Explore Rooms</Link>
+              <div className="hero-content animate-in">
+                <h1 className="gold-gradient-text">{s.title}</h1>
+                <p className="luxury-subtitle">{s.subtitle}</p>
+                <div className="hero-actions" style={{ marginTop: '2rem' }}>
+                    <Link to="/rooms" className="btn btn-primary" style={{ padding: '0.8rem 2rem' }}>Experience Luxury</Link>
+                    <Link to="/restaurant" className="btn btn-outline" style={{ marginLeft: '1rem', padding: '0.8rem 2rem' }}>Fine Dining</Link>
+                </div>
               </div>
             </div>
           ))}
@@ -71,8 +74,8 @@ export default function Home() {
 
       <section className="section">
         <div className="container">
-          <h2 className="section-title">Featured Rooms</h2>
-          <p className="section-subtitle">Handpicked stays for your comfort</p>
+          <h2 className="section-title gold-gradient-text">Featured Suites</h2>
+          <p className="section-subtitle">Handpicked sanctuaries for your maximum comfort</p>
           <div className="card-grid three">
             {featuredRooms.length === 0 ? (
               <p className="muted">Loading rooms…</p>
@@ -98,8 +101,8 @@ export default function Home() {
 
       <section className="section section-alt">
         <div className="container dish-carousel-container">
-          <h2 className="section-title">Chef's Recommendations</h2>
-          <p className="section-subtitle">Taste the best of our kitchen</p>
+          <h2 className="section-title gold-gradient-text">Gastronomic Excellence</h2>
+          <p className="section-subtitle">A journey through refined flavors and chef's masterpieces</p>
           
           <div className="carousel-wrapper">
             <button 
@@ -146,8 +149,8 @@ export default function Home() {
 
       <section id="contact" className="section contact-section">
         <div className="container">
-          <h2 className="section-title">Contact Us</h2>
-          <p className="section-subtitle">We'd love to hear from you</p>
+          <h2 className="section-title gold-gradient-text">Contact & Concierge</h2>
+          <p className="section-subtitle">Always here to assist with your inquiries</p>
           <div className="contact-grid">
             <div className="contact-card">
               <span className="contact-icon">📍</span>

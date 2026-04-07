@@ -4,6 +4,8 @@ import toast from 'react-hot-toast'
 import { generateReceipt, generateTransactionsReport } from '../../utils/pdfGenerator'
 import { printThermalReceipt } from '../../utils/thermalPrinter'
 import { useAuth } from '../../context/AuthContext'
+import AnalyticsCharts from '../../components/AnalyticsCharts'
+import { TableSkeleton } from '../../components/Skeleton'
 
 export default function ManagerActivity() {
     const [period, setPeriod] = useState('daily')
@@ -62,12 +64,20 @@ export default function ManagerActivity() {
         }
     }
 
+    if (loading) {
+        return (
+            <div className="container animate-in" style={{ paddingTop: '2rem' }}>
+                <TableSkeleton rows={15} />
+            </div>
+        )
+    }
+
     return (
-        <div className="container page-pad">
-            <div className="section-header">
+        <div className="container animate-in">
+            <div className="section-header glass-card" style={{ padding: '1.5rem', borderRadius: 'var(--radius)', marginBottom: '2.5rem' }}>
                 <div>
-                    <h1 className="section-title">Activity Reports</h1>
-                    <p className="section-subtitle">Track staff performance and customer activities</p>
+                    <h2 className="gold-gradient-text" style={{ fontSize: '1.8rem', margin: 0 }}>Activity Reports</h2>
+                    <p className="muted" style={{ fontSize: '0.9rem' }}>Real-time staff performance and logistics</p>
                 </div>
                 <div className="period-tabs">
                     <button className={period === 'daily' ? 'active' : ''} onClick={() => setPeriod('daily')}>Daily</button>
@@ -75,6 +85,8 @@ export default function ManagerActivity() {
                     <button className={period === 'monthly' ? 'active' : ''} onClick={() => setPeriod('monthly')}>Monthly</button>
                 </div>
             </div>
+
+            <AnalyticsCharts activities={activities} />
 
             <div className="reports-grid">
                 <section className="report-card card">

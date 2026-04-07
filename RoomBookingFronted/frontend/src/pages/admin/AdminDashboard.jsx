@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { adminApi } from '../../services/api'
 import toast from 'react-hot-toast'
 import { generateTransactionsReport } from '../../utils/pdfGenerator'
+import AnalyticsCharts from '../../components/AnalyticsCharts'
+import { StatCardSkeleton, TableSkeleton } from '../../components/Skeleton'
 
 const StatCard = ({ title, value, icon, color }) => (
   <div className="card stat-card" style={{ borderLeft: `4px solid ${color}` }}>
@@ -64,18 +66,31 @@ export default function AdminDashboard() {
     generateTransactionsReport(activities, 'Admin System Overview', summary);
   }
 
-  if (loading) return <div className="container page-pad"><p className="muted">Loading dashboard report…</p></div>
+  if (loading) {
+    return (
+      <div className="container animate-in">
+        <div className="stats-header">
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+        </div>
+        <div style={{ marginTop: '2rem' }}>
+          <TableSkeleton rows={8} />
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="container page-pad">
-      <header className="admin-header">
+    <div className="container animate-in">
+      <header className="admin-header glass-card" style={{ padding: '1.5rem', borderRadius: 'var(--radius)', marginBottom: '2rem' }}>
         <div>
-          <h1 className="section-title">System Overview</h1>
-          <p className="section-subtitle">Financials and Activity Monitoring</p>
+          <h2 className="gold-gradient-text" style={{ fontSize: '1.8rem', margin: 0 }}>System Overview</h2>
+          <p className="muted" style={{ fontSize: '0.9rem' }}>Comprehensive performance metrics</p>
         </div>
         <div className="header-actions">
-          <button className="btn btn-outline" onClick={downloadReport}>📥 Download Report</button>
-          <button className="btn btn-primary" onClick={() => setShowExpenseModal(true)}>+ Add Expense</button>
+          <button className="btn btn-outline" onClick={downloadReport}>📥 Export PDF</button>
+          <button className="btn btn-primary" onClick={() => setShowExpenseModal(true)}>+ Record Expense</button>
         </div>
       </header>
 
@@ -84,6 +99,8 @@ export default function AdminDashboard() {
         <StatCard title="Total Expenses" value={`RWF ${report.summary.totalExpenses.toLocaleString()}`} icon="📉" color="#F44336" />
         <StatCard title="Net Profit" value={`RWF ${report.summary.netProfit.toLocaleString()}`} icon="📈" color="#2196F3" />
       </div>
+
+      <AnalyticsCharts activities={activities} />
 
       <div className="dashboard-grid">
         <section className="card activity-section">

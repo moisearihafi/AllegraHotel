@@ -4,9 +4,11 @@ import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 import { generateReceipt } from '../../utils/pdfGenerator'
 import { printThermalReceipt } from '../../utils/thermalPrinter'
+import { StatCardSkeleton, TableSkeleton } from '../../components/Skeleton'
 
 export default function CashierDashboard() {
     const [items, setItems] = useState([])
+    const [searchTerm, setSearchTerm] = useState('')
     const [loading, setLoading] = useState(true)
     const [stats, setStats] = useState({ daily: 0, weekly: 0, monthly: 0 })
     const { user } = useAuth()
@@ -37,6 +39,11 @@ export default function CashierDashboard() {
             setLoading(false)
         }
     }
+
+    const filteredItems = items.filter(item => 
+        (item.customerName || item.userEmail || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.id.toString().includes(searchTerm)
+    )
 
     const calculateStats = (allData) => {
         const now = new Date()
@@ -89,17 +96,43 @@ export default function CashierDashboard() {
         }
     }
 
-    return (
-        <div className="container page-pad">
-            <header className="dash-header">
-                <div>
-                    <h1 className="dashboard-title">Cashier Desk</h1>
-                    <p className="welcome-msg">Managing transactions for {user.name}</p>
+    if (loading) {
+        return (
+            <div className="container animate-in" style={{ paddingTop: '2rem' }}>
+                <div className="revenue-stats">
+                    <StatCardSkeleton />
+                    <StatCardSkeleton />
+                    <StatCardSkeleton />
                 </div>
-                <div className="status-indicator">
-                    <span className="pulse"></span> REGISTER ACTIVE
+                <div style={{ marginTop: '2rem' }}>
+                    <TableSkeleton rows={12} />
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="container animate-in">
+            <header className="dash-header glass-card" style={{ padding: '1.5rem', borderRadius: 'var(--radius)', marginBottom: '2.5rem' }}>
+                <div>
+                    <h2 className="gold-gradient-text" style={{ fontSize: '1.8rem', margin: 0 }}>Cashier Desk</h2>
+                    <p className="muted" style={{ fontSize: '0.9rem' }}>Managing transactions for <span style={{ color: 'var(--color-gold)' }}>{user.name}</span></p>
+                </div>
+                <div className="live-badge">
+                    <span className="pulsing-dot"></span> Register Active
                 </div>
             </header>
+
+            <div className="search-box glass-card" style={{ padding: '1.25rem', marginBottom: '2rem', borderRadius: 'var(--radius)' }}>
+                <input 
+                    type="text" 
+                    placeholder="Search by ID, name or email..." 
+                    className="luxury-search-input"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    style={{ margin: 0 }}
+                />
+            </div>
 
             <div className="revenue-stats">
                 <div className="stat-card">
@@ -133,7 +166,7 @@ export default function CashierDashboard() {
                             </tr>
                         </thead>
                         <tbody>
-                            {items.map((item) => (
+                            {filteredItems.map((item) => (
                                 <tr key={`${item.type}-${item.id}`}>
                                     <td>#{item.id}</td>
                                     <td><span className={`badge ${item.type || 'UNKNOWN'}`}>{item.type || 'N/A'}</span></td>

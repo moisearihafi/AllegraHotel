@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { bookingsApi, ordersApi } from '../../services/api'
+import { StatCardSkeleton, TableSkeleton } from '../../components/Skeleton'
 
 export default function WaiterDashboard() {
     const [counts, setCounts] = useState({ pending: 0, paid: 0 })
@@ -42,15 +43,31 @@ export default function WaiterDashboard() {
         { title: 'Pending Payments', icon: '⏳', desc: 'Monitor guests waiting for cashier.', path: '/waiter/services', color: '#ffab00', badge: counts.pending }
     ]
 
-    return (
-        <div className="container page-pad">
-            <header className="dash-header">
-                <div>
-                    <h1 className="dashboard-title">Waiter Hub</h1>
-                    <p className="welcome-msg">Ready for service, {user?.name}</p>
+    if (loading) {
+        return (
+            <div className="container animate-in" style={{ paddingTop: '2rem' }}>
+                <div className="waiter-nav-grid">
+                    <StatCardSkeleton />
+                    <StatCardSkeleton />
+                    <StatCardSkeleton />
+                    <StatCardSkeleton />
                 </div>
-                <div className="status-indicator">
-                    <span className="pulse"></span> ONLINE
+                <div style={{ marginTop: '2.5rem' }}>
+                    <TableSkeleton rows={8} />
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="container animate-in">
+            <header className="dash-header glass-card" style={{ padding: '1.5rem', borderRadius: 'var(--radius)', marginBottom: '2.5rem' }}>
+                <div>
+                    <h2 className="gold-gradient-text" style={{ fontSize: '1.8rem', margin: 0 }}>Waiter Hub</h2>
+                    <p className="muted" style={{ fontSize: '0.9rem' }}>Ready for service, <span style={{ color: 'var(--color-gold)' }}>{user?.name}</span></p>
+                </div>
+                <div className="live-badge">
+                    <span className="pulsing-dot"></span> Online
                 </div>
             </header>
 

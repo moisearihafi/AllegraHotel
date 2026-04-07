@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout'
+import ManagementLayout from './components/ManagementLayout'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -61,24 +62,30 @@ export default function App() {
         <Route path="checkout" element={<Checkout />} />
         <Route path="my-bookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
         <Route path="my-orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
-        <Route path="admin" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminDashboard /></ProtectedRoute>} />
-        <Route path="admin/rooms" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminRooms /></ProtectedRoute>} />
-        <Route path="admin/menu" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminMenu /></ProtectedRoute>} />
-        <Route path="admin/bookings" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminBookings /></ProtectedRoute>} />
-        <Route path="admin/orders" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminOrders /></ProtectedRoute>} />
-        <Route path="admin/users" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminUsers /></ProtectedRoute>} />
-        <Route path="waiter" element={<ProtectedRoute allowedRoles={['WAITER']}><WaiterDashboard /></ProtectedRoute>} />
-        <Route path="waiter/services" element={<ProtectedRoute allowedRoles={['WAITER']}><WaiterActiveServices /></ProtectedRoute>} />
-        <Route path="waiter/order" element={<ProtectedRoute allowedRoles={['WAITER']}><WaiterOrderForm /></ProtectedRoute>} />
-        <Route path="waiter/menu" element={<ProtectedRoute allowedRoles={['WAITER']}><WaiterMenu /></ProtectedRoute>} />
-        <Route path="manager" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerDashboard /></ProtectedRoute>} />
-        <Route path="manager/staff" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerStaff /></ProtectedRoute>} />
-        <Route path="manager/menu" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerMenu /></ProtectedRoute>} />
-        <Route path="manager/activity" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerActivity /></ProtectedRoute>} />
-        <Route path="manager/transactions" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerTransactions /></ProtectedRoute>} />
-        <Route path="manager/bookings" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><AdminBookings /></ProtectedRoute>} />
-        <Route path="manager/orders" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><AdminOrders /></ProtectedRoute>} />
-        <Route path="cashier" element={<ProtectedRoute allowedRoles={['CASHIER']}><CashierDashboard /></ProtectedRoute>} />
+        
+        {/* Management Routes with Sidebar Shell */}
+        <Route element={<ManagementLayout />}>
+          <Route path="admin" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminDashboard /></ProtectedRoute>} />
+          <Route path="admin/rooms" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminRooms /></ProtectedRoute>} />
+          <Route path="admin/menu" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminMenu /></ProtectedRoute>} />
+          <Route path="admin/bookings" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminBookings /></ProtectedRoute>} />
+          <Route path="admin/orders" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminOrders /></ProtectedRoute>} />
+          <Route path="admin/users" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminUsers /></ProtectedRoute>} />
+          <Route path="manager" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerDashboard /></ProtectedRoute>} />
+          <Route path="manager/staff" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerStaff /></ProtectedRoute>} />
+          <Route path="manager/menu" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerMenu /></ProtectedRoute>} />
+          <Route path="manager/activity" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerActivity /></ProtectedRoute>} />
+          <Route path="manager/transactions" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><ManagerTransactions /></ProtectedRoute>} />
+          <Route path="manager/bookings" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><AdminBookings /></ProtectedRoute>} />
+          <Route path="manager/orders" element={<ProtectedRoute allowedRoles={['MANAGER', 'ADMIN']}><AdminOrders /></ProtectedRoute>} />
+          <Route path="cashier" element={<ProtectedRoute allowedRoles={['CASHIER']}><CashierDashboard /></ProtectedRoute>} />
+          
+          {/* Waiter Specific Tools also in Sidebar Shell */}
+          <Route path="waiter" element={<ProtectedRoute allowedRoles={['WAITER']}><WaiterDashboard /></ProtectedRoute>} />
+          <Route path="waiter/services" element={<ProtectedRoute allowedRoles={['WAITER']}><WaiterActiveServices /></ProtectedRoute>} />
+          <Route path="waiter/order" element={<ProtectedRoute allowedRoles={['WAITER']}><WaiterOrderForm /></ProtectedRoute>} />
+          <Route path="waiter/menu" element={<ProtectedRoute allowedRoles={['WAITER']}><WaiterMenu /></ProtectedRoute>} />
+        </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
